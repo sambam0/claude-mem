@@ -230,6 +230,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   stripe_key: (t) => t.includes('_live_') || t.includes('_test_') || t.includes('whsec_'),
   square_token: (t) => t.includes('EAAA') || t.includes('sq0'),
   google_api_key: (t) => t.includes('AIza'),
+  pinecone_key: (t) => t.includes('pcsk_'),
   google_oauth_token: (t) => t.includes('ya29.'),
   google_oauth_secret: (t) => t.includes('GOCSPX-'),
   gitlab_token: (t) => PREFILTER_GITLAB.test(t),
@@ -360,6 +361,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // `=` next to an `EAAA…` run means it is part of a longer base64 text.
   { name: 'square_token',    regex: /(?<![+/])\bEAAA[A-Za-z0-9_-]{60}(?![\w+/=-])|\bsq0(?:atp-[A-Za-z0-9_-]{22}|cs[bp]-[A-Za-z0-9_-]{43})(?![\w-])/g },
   { name: 'google_api_key',  regex: /\bAIza[0-9A-Za-z_-]{35}(?!\w)/g },
+  // Pinecone API keys (`pcsk_` + 5-6 characters + `_` + 63, the format
+  // TruffleHog's pinecone detector matches), which PINECONE_API_KEY lines,
+  // `pc auth configure --api-key` commands, `Pinecone(api_key=…)` calls and
+  // `Api-Key` headers print.
+  { name: 'pinecone_key',    regex: /\bpcsk_[A-Za-z0-9]{5,6}_[A-Za-z0-9]{63}(?!\w)/g },
   // Google OAuth 2.0 access tokens: `ya29.` + a base64url body, plus the
   // `ya29.c.` form the GCE metadata server hands out. `gcloud auth
   // print-access-token`, `curl -H "Authorization: Bearer …"` lines and token

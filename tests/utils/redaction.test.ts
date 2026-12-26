@@ -582,6 +582,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive('GOCSPX-your-client-secret', cfg).redacted).toBe('GOCSPX-your-client-secret');
   });
 
+  it('redacts Pinecone API keys, and leaves key names and placeholders alone', () => {
+    const key = 'pc' + 'sk_' + 'aB3dE9' + '_' + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ01234' + '56789aBcDeFgHiJkLmNoPqRsTuVwXyZ0';
+    const marker = "<redacted type='pinecone_key'/>";
+    for (const [input, expected] of [
+      [`PINECONE_API_KEY=${key} tail`, `PINECONE_API_KEY=${marker} tail`],
+      [`pc auth configure --api-key ${key}`, `pc auth configure --api-key ${marker}`],
+      [`pc = Pinecone(api_key="${key}")`, `pc = Pinecone(api_key="${marker}")`],
+      [`curl -H "Api-Key: ${key}" https://api.pinecone.io/indexes`, `curl -H "Api-Key: ${marker}" https://api.pinecone.io/indexes`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['pc' + 'sk_key: string', 'pc' + 'sk_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it.each(['ya29.short', 'the ya29. prefix'])('leaves %s alone', (input) => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
@@ -1695,6 +1711,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'stripe_key', input: 'sk_live_' + 'a'.repeat(24) + ' whsec_' + 'b'.repeat(32) },
     { name: 'square_token', input: 'EAAA' + 'a'.repeat(60) + ' sq0csp-' + 'b'.repeat(43) },
     { name: 'google_api_key', input:'AIza' + 'a'.repeat(35) },
+    { name: 'pinecone_key', input: 'pc' + 'sk_' + 'a'.repeat(5) + '_' + 'b'.repeat(63) },
     { name: 'google_oauth_token', input: 'ya29.' + 'a'.repeat(24) },
     { name: 'google_oauth_secret', input: 'GOCSPX-' + 'a'.repeat(28) },
     { name: 'gitlab_token', input: 'glpat-' + 'a'.repeat(24) + ' glrt-' + 'b'.repeat(24) },

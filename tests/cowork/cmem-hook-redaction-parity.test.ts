@@ -58,6 +58,7 @@ const SAMPLES: Record<string, Sample[]> = {
   stripe_key: [{ text: 'sk_live_' + rep('S', 24) }, { text: 'whsec_' + rep('W', 32) }],
   square_token: [{ text: 'EAAA' + rep('q', 60) }, { text: 'sq0atp-' + rep('a', 22) }, { text: 'sq0csp-' + rep('c', 43) }],
   google_api_key: [{ text: 'AIza' + rep('g', 35) }],
+  pinecone_key: [{ text: 'pc' + 'sk_' + rep('p', 6) + '_' + rep('Q', 63) }],
   google_oauth_token: [{ text: 'ya29.' + rep('y', 30) }],
   google_oauth_secret: [{ text: 'GOCSPX-' + rep('q', 28) }],
   gitlab_token: [{ text: 'glpat-' + rep('L', 20) }, { text: 'gldt-' + rep('D', 20) }, { text: 'glcbt-64_' + rep('J', 20) }],
