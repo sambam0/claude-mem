@@ -226,6 +226,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   slack_token: (t) => t.includes('xox') || t.includes('xapp-'),
   telegram_bot_token: (t) => t.includes(':A'),
   jwt: (t) =>t.includes('eyJ'),
+  langsmith_key: (t) => t.includes('lsv2_'),
   private_key_pem: (t) => t.includes('PRIVATE KEY'),
   stripe_key: (t) => t.includes('_live_') || t.includes('_test_') || t.includes('whsec_'),
   square_token: (t) => t.includes('EAAA') || t.includes('sq0'),
@@ -345,6 +346,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // URLs print; the `bot` in the URL is kept.
   { name: 'telegram_bot_token', regex: /(?<=\b|\bbot)[0-9]{6,16}:A[A-Za-z0-9_-]{34}(?![\w-])/g },
   { name: 'jwt',            regex: /\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?!\w)/g },
+  // LangSmith personal access tokens (`lsv2_pt_`) and service keys (`lsv2_sk_`),
+  // 32 hex + `_` + 10 hex (the format TruffleHog's langsmith detector matches),
+  // which LANGSMITH_API_KEY / LANGCHAIN_API_KEY lines, `--api-key` flags,
+  // `Client(api_key=…)` calls and `x-api-key` headers print.
+  { name: 'langsmith_key',   regex: /\blsv2_(?:pt|sk)_[a-f0-9]{32}_[a-f0-9]{10}(?!\w)/g },
   // A PGP secret key is armored as `PRIVATE KEY BLOCK`, and an encrypted
   // PKCS#8 key as `ENCRYPTED PRIVATE KEY`. Output cut before the END line (`head
   // -5 key.pem`, a tool's own limit) still holds key material, so without an END

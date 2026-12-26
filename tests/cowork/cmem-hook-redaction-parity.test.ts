@@ -49,6 +49,7 @@ const SAMPLES: Record<string, Sample[]> = {
   slack_token: [{ text: 'xoxb-' + rep('1', 12) + '-' + rep('s', 12) }, { text: 'xoxe-1-' + rep('E', 20) }, { text: 'xapp-1-' + rep('P', 20) }],
   telegram_bot_token: [{ text: '123456789:A' + rep('u', 34) }, { text: 'https://api.telegram.org/bot987654321:A' + rep('U', 34) + '/getMe', secret: rep('U', 34) }],
   jwt: [{ text: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.' + rep('j', 20) }],
+  langsmith_key: [{ text: 'ls' + 'v2_pt_' + rep('a', 32) + '_' + rep('b', 10) }, { text: 'ls' + 'v2_sk_' + rep('c', 32) + '_' + rep('d', 10) }],
   private_key_pem: [
     { text: '-----BEGIN RSA PRIVATE KEY-----\nMIIEparityRsaBody\n-----END RSA PRIVATE KEY-----', secret: 'MIIEparityRsaBody' },
     { text: '-----BEGIN PGP PRIVATE KEY BLOCK-----\nlQOYparityPgpBody\n-----END PGP PRIVATE KEY BLOCK-----', secret: 'lQOYparityPgpBody' },

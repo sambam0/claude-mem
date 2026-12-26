@@ -61,6 +61,23 @@ describe('redactSensitive built-in patterns', () => {
     expect(Object.keys(result.counts)).toEqual([name]);
   });
 
+  it('redacts LangSmith personal access tokens and service keys, and leaves key names and placeholders alone', () => {
+    const key = 'ls' + 'v2_pt_' + '0123456789abcdef' + '0123456789abcdef' + '_' + '0123456789';
+    const marker = "<redacted type='langsmith_key'/>";
+    for (const [input, expected] of [
+      [`LANGSMITH_API_KEY=${key} tail`, `LANGSMITH_API_KEY=${marker} tail`],
+      [`langsmith --api-key ${key} project list`, `langsmith --api-key ${marker} project list`],
+      [`client = Client(api_key="${key}")`, `client = Client(api_key="${marker}")`],
+      [`curl -H "x-api-key: ${key}" https://api.smith.langchain.com/info`, `curl -H "x-api-key: ${marker}" https://api.smith.langchain.com/info`],
+      [`LANGCHAIN_API_KEY=${key.replace('_pt_', '_sk_')} tail`, `LANGCHAIN_API_KEY=${marker} tail`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['ls' + 'v2_pt_key: string', 'ls' + 'v2_pt_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Slack also issues app-level tokens (`xapp-`, Socket Mode) and refresh
   // tokens (`xoxe-`, token rotation); both grant access like a bot token.
   it.each([
@@ -1691,6 +1708,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'slack_token', input: 'xoxb-' + '1'.repeat(12) + ' xapp-' + '2'.repeat(12) },
     { name: 'telegram_bot_token', input: '123456789:A' + 'a'.repeat(34) },
     { name: 'jwt', input: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc123def456' },
+    { name: 'langsmith_key', input: 'ls' + 'v2_sk_' + 'a'.repeat(32) + '_' + 'b'.repeat(10) },
     { name: 'private_key_pem', input: '-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----' },
     { name: 'stripe_key', input: 'sk_live_' + 'a'.repeat(24) + ' whsec_' + 'b'.repeat(32) },
     { name: 'square_token', input: 'EAAA' + 'a'.repeat(60) + ' sq0csp-' + 'b'.repeat(43) },
