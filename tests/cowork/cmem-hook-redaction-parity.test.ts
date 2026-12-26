@@ -90,6 +90,7 @@ const SAMPLES: Record<string, Sample[]> = {
   sentry_token: [{ text: 'sntryu_' + rep('c', 64) }],
   grafana_token: [{ text: 'glsa_' + rep('G', 32) + '_' + rep('a', 8) }, { text: 'glc_' + rep('Q', 40) + '==' }],
   postman_key: [{ text: 'PMAK-' + rep('b', 24) + '-' + rep('c', 34) }],
+  sonar_token: [{ text: 'sq' + 'u_' + rep('a', 40) }, { text: 'sq' + 'co_' + rep('S', 59) }],
   new_relic_key: [{ text: 'NRAK-' + rep('N', 27) }],
   figma_token: [{ text: 'figd_' + rep('f', 40) }],
   airtable_token: [{ text: 'pat' + rep('A', 14) + '.' + rep('b', 64) }],

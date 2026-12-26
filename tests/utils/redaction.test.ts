@@ -457,6 +457,25 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts SonarQube / SonarCloud tokens, and leaves key names and placeholders alone', () => {
+    const key = 'sq' + 'p_' + '0123456789abcdef0123' + '456789abcdef01234567';
+    const marker = "<redacted type='sonar_token'/>";
+    for (const [input, expected] of [
+      [`SONAR_TOKEN=${key} tail`, `SONAR_TOKEN=${marker} tail`],
+      [`sonar-scanner -Dsonar.token=${key}`, `sonar-scanner -Dsonar.token=${marker}`],
+      [`curl -u ${key}: https://sonarcloud.io/api/authentication/validate`, `curl -u ${marker}: https://sonarcloud.io/api/authentication/validate`],
+      [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
+      [`SONAR_TOKEN=${key.replace('p_', 'u_')} tail`, `SONAR_TOKEN=${marker} tail`],
+      [`SONAR_TOKEN=${key.replace('p_', 'a_')} tail`, `SONAR_TOKEN=${marker} tail`],
+      [`SONAR_TOKEN=${'sq' + 'co_' + 'aB3dE9'.repeat(9) + 'aB3dE'} tail`, `SONAR_TOKEN=${marker} tail`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['sq' + 'p_key: string', 'sq' + 'p_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it('redacts an Airtable personal access token', () => {
     const token = 'pa' + 'tAbCdEfGhIjK012' + '.' + '0123456789abcdef'.repeat(4);
     expect(redactSensitive(`AIRTABLE_API_KEY=${token} tail`, cfg).redacted)
@@ -1727,6 +1746,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'sentry_token', input: 'sntryu_' + 'a'.repeat(64) + ' sntrys_' + 'A'.repeat(24) + '_' + 'B'.repeat(43) },
     { name: 'grafana_token', input: 'glsa_' + 'a'.repeat(32) + '_1234abcd glc_' + 'A'.repeat(40) },
     { name: 'postman_key', input: 'PMAK-' + 'a'.repeat(24) + '-' + 'b'.repeat(34) },
+    { name: 'sonar_token', input: 'sq' + 'a_' + 'a'.repeat(40) + ' sq' + 'p_' + 'b'.repeat(40) + ' sq' + 'u_' + 'c'.repeat(40) + ' sq' + 'co_' + 'd'.repeat(59) },
     { name: 'new_relic_key', input: 'NRAK-' + 'A'.repeat(27) },
     { name: 'figma_token', input: 'figd_' + 'a'.repeat(40) },
     { name: 'airtable_token', input: 'pat' + 'a'.repeat(14) + '.' + 'b'.repeat(64) },

@@ -262,6 +262,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   sentry_token: (t) => t.includes('sntry'),
   grafana_token: (t) => t.includes('glsa_') || t.includes('glc_'),
   postman_key: (t) => t.includes('PMAK-'),
+  sonar_token: (t) => t.includes('sqa_') || t.includes('sqp_') || t.includes('squ_') || t.includes('sqco_'),
   new_relic_key: (t) => t.includes('NRAK-'),
   figma_token: (t) => t.includes('figd_'),
   airtable_token: (t) => t.includes('pat'),
@@ -487,6 +488,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // POSTMAN_API_KEY lines and `newman` / `postman` CLI commands print.
   { name: 'grafana_token',   regex: /\b(?:glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8}(?!\w)|glc_[A-Za-z0-9+\/]{32,400}={0,2}(?![\w+\/=]))/g },
   { name: 'postman_key',     regex: /\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}(?!\w)/g },
+  // SonarQube tokens (`squ_` user, `sqa_` global and `sqp_` project analysis,
+  // + 40 hex) and SonarCloud `sqco_` tokens (+ 59 characters), the formats
+  // TruffleHog's sonarqube and sonarcloud v2 detectors match, which SONAR_TOKEN
+  // lines, `-Dsonar.token=…` scanner flags and `curl -u <token>:` commands print.
+  { name: 'sonar_token',     regex: /\b(?:sq[apu]_[0-9a-f]{40}|sqco_[A-Za-z0-9]{59})(?!\w)/g },
   // New Relic user API keys (`NRAK-` + 27 characters), which `newrelic profile
   // add --apiKey …` and `curl -H 'Api-Key: …'` commands print.
   { name: 'new_relic_key', regex: /\bNRAK-[A-Za-z0-9]{27}(?!\w)/g },
