@@ -248,6 +248,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   rubygems_key: (t) => t.includes('rubygems_'),
   databricks_token: (t) => t.includes('dapi'),
   vault_token: (t) => t.includes('hvs.') || t.includes('hvb.'),
+  terraform_cloud_token: (t) => t.includes('.atlasv1.'),
   nvidia_nim_key: (t) => t.includes('nvapi-'),
   runcrate_key: (t) => t.includes('rc_live_'),
   cloudflare_token: (t) => t.includes('cfk_') || t.includes('cfut_') || t.includes('cfat_'),
@@ -423,6 +424,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // print.
   { name: 'databricks_token', regex: /\bdapi[a-f0-9]{32}(?:-\d)?(?!\w)/g },
   { name: 'vault_token',     regex: /\b(?:hvs\.[\w-]{90,120}|hvb\.[\w-]{138,300})(?![\w-])/g },
+  // HCP Terraform / Terraform Cloud API tokens (14 characters + `.atlasv1.` + 67,
+  // the format TruffleHog's terraformcloudpersonaltoken detector matches), which
+  // TF_TOKEN_app_terraform_io lines, `credentials.tfrc.json` dumps, `token = …`
+  // CLI config and `Authorization: Bearer` headers print.
+  { name: 'terraform_cloud_token', regex: /\b[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9]{67}(?!\w)/g },
   // Two OpenAI-compatible providers this project onboards users for
   // (src/shared/openai-compat-presets.ts): NVIDIA NIM issues `nvapi-` keys and
   // Runcrate issues `rc_live_` keys. Both presets tell the user the prefix in

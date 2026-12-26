@@ -76,6 +76,7 @@ const SAMPLES: Record<string, Sample[]> = {
   rubygems_key: [{ text: 'rubygems_' + rep('c', 48) }],
   databricks_token: [{ text: 'dapi' + rep('b', 32) }],
   vault_token: [{ text: 'hvs.' + rep('V', 90) }],
+  terraform_cloud_token: [{ text: rep('t', 14) + '.atl' + 'asv1.' + rep('F', 67) }],
   nvidia_nim_key: [{ text: 'nvapi-' + rep('v', 32) }],
   runcrate_key: [{ text: 'rc_live_' + rep('r', 24) }],
   cloudflare_token: [{ text: 'cfut_' + rep('u', 48) }, { text: 'cfat_' + rep('o', 48) }],

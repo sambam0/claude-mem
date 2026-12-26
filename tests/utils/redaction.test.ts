@@ -161,6 +161,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts HCP Terraform / Terraform Cloud API tokens, and leaves key names and placeholders alone', () => {
+    const key = 'aBcDeFg' + 'HiJkLmN' + '.atl' + 'asv1.' + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456' + '789aBcDeFgHiJkLmNoPqRsTuVwXyZ01234';
+    const marker = "<redacted type='terraform_cloud_token'/>";
+    for (const [input, expected] of [
+      [`TF_TOKEN_app_terraform_io=${key} tail`, `TF_TOKEN_app_terraform_io=${marker} tail`],
+      [`{"credentials":{"app.terraform.io":{"token":"${key}"}}}`, `{"credentials":{"app.terraform.io":{"token":"${marker}"}}}`],
+      [`credentials "app.terraform.io" { token = "${key}" }`, `credentials "app.terraform.io" { token = "${marker}" }`],
+      [`curl -H "Authorization: Bearer ${key}" https://app.terraform.io/api/v2/account/details`, `curl -H "Authorization: Bearer ${marker}" https://app.terraform.io/api/v2/account/details`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['the .atl' + 'asv1. segment', 'abc.atl' + 'asv1.example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Two providers claude-mem's own OpenAI-compatible presets onboard users for
   // (src/shared/openai-compat-presets.ts): the NVIDIA NIM hint says the key
   // starts with `nvapi-`, Runcrate's says `rc_live_`. Neither prefix was
@@ -1713,6 +1729,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'rubygems_key', input: 'rubygems_' + 'a'.repeat(48) },
     { name: 'databricks_token', input: 'dapi' + 'a'.repeat(32) },
     { name: 'vault_token', input: 'hvs.' + 'a'.repeat(95) + ' hvb.' + 'b'.repeat(145) },
+    { name: 'terraform_cloud_token', input: 'a'.repeat(14) + '.atl' + 'asv1.' + 'b'.repeat(67) },
     { name: 'nvidia_nim_key', input: 'nvapi-' + 'a'.repeat(32) },
     { name: 'runcrate_key', input: 'rc_live_' + 'a'.repeat(24) },
     { name: 'cloudflare_token', input: 'cfut_' + 'a'.repeat(48) },

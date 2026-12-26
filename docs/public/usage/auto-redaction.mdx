@@ -72,6 +72,7 @@ Some commands print a credential with no key name next to it, so no pattern can 
 | `rubygems_key` | `rubygems_…` RubyGems API keys (48 hex chars) |
 | `databricks_token` | `dapi…` Databricks personal access tokens (32 hex chars, optional `-<digit>` suffix) |
 | `vault_token` | `hvs.…` HashiCorp Vault service tokens (90-120 trailing chars) and `hvb.…` batch tokens (138-300 trailing chars) |
+| `terraform_cloud_token` | `….atlasv1.…` HCP Terraform / Terraform Cloud API tokens (14 chars + `.atlasv1.` + 67 chars) |
 | `nvidia_nim_key` | `nvapi-…` NVIDIA NIM keys from build.nvidia.com (≥32 trailing chars) |
 | `runcrate_key` | `rc_live_…` Runcrate keys (≥24 trailing chars) |
 | `cloudflare_token` | `cfk_…`, `cfut_…` and `cfat_…` Cloudflare global API keys, user API tokens and account API tokens (40 chars plus a checksum). Older keys and tokens have no prefix, so only the generic patterns catch them |
