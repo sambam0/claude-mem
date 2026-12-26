@@ -457,6 +457,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts Scalingo API tokens, and leaves key names and placeholders alone', () => {
+    const token = 'tk' + '-us-' + 'aBcDeFgHiJkLmNoPqRsTuVwX' + 'yZ0123456789_-abcdefghij';
+    const marker = "<redacted type='scalingo_token'/>";
+    for (const [input, expected] of [
+      [`SCALINGO_API_TOKEN=${token} tail`, `SCALINGO_API_TOKEN=${marker} tail`],
+      [`scalingo login --api-token ${token}`, `scalingo login --api-token ${marker}`],
+      [`{"token":"${token}"}`, `{"token":"${marker}"}`],
+      [`curl -u :${token} https://auth.scalingo.com/v1/tokens/exchange`, `curl -u :${marker} https://auth.scalingo.com/v1/tokens/exchange`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['tk' + '-us-token: string', 'tk' + '-us-example123', token + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it('redacts an Airtable personal access token', () => {
     const token = 'pa' + 'tAbCdEfGhIjK012' + '.' + '0123456789abcdef'.repeat(4);
     expect(redactSensitive(`AIRTABLE_API_KEY=${token} tail`, cfg).redacted)
@@ -1729,6 +1745,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'postman_key', input: 'PMAK-' + 'a'.repeat(24) + '-' + 'b'.repeat(34) },
     { name: 'new_relic_key', input: 'NRAK-' + 'A'.repeat(27) },
     { name: 'figma_token', input: 'figd_' + 'a'.repeat(40) },
+    { name: 'scalingo_token', input: 'tk' + '-us-' + 'a'.repeat(48) },
     { name: 'airtable_token', input: 'pat' + 'a'.repeat(14) + '.' + 'b'.repeat(64) },
     { name: 'pulumi_token', input: 'pul-' + 'a'.repeat(40) },
     { name: 'doppler_token', input: 'dp.pt.' + 'a'.repeat(43) },

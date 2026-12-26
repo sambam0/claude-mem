@@ -264,6 +264,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   postman_key: (t) => t.includes('PMAK-'),
   new_relic_key: (t) => t.includes('NRAK-'),
   figma_token: (t) => t.includes('figd_'),
+  scalingo_token: (t) => t.includes('tk-us-'),
   airtable_token: (t) => t.includes('pat'),
   pulumi_token: (t) => t.includes('pul-'),
   doppler_token: (t) => t.includes('dp.'),
@@ -494,6 +495,10 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // FIGMA_API_KEY lines, Figma MCP server configs and `X-Figma-Token`
   // headers print.
   { name: 'figma_token', regex: /\bfigd_[A-Za-z0-9_-]{40,}(?!\w)/g },
+  // Scalingo API tokens (`tk-us-` + 48 characters, the shape in Gitleaks
+  // `scalingo-api-token`), which SCALINGO_API_TOKEN lines and
+  // `scalingo login --api-token` print.
+  { name: 'scalingo_token', regex: /\btk-us-[\w-]{48}(?![\w-])/g },
   // Airtable personal access tokens (`pat` + 14 alphanumerics + `.` + 64 hex),
   // which AIRTABLE_API_KEY lines and Airtable MCP server configs print.
   { name: 'airtable_token', regex: /\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}(?!\w)/g },
