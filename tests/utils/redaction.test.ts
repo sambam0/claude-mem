@@ -88,7 +88,7 @@ describe('redactSensitive built-in patterns', () => {
     const marker = "<redacted type='sourcegraph_token'/>";
     for (const [input, expected] of [
       [`SRC_ACCESS_TOKEN=${token} tail`, `SRC_ACCESS_TOKEN=${marker} tail`],
-      [`src login --access-token=${local}`, `src login --access-token=${marker}`],
+      [`SRC_ENDPOINT=https://sourcegraph.example.com SRC_ACCESS_TOKEN=${local} src login`, `SRC_ENDPOINT=https://sourcegraph.example.com SRC_ACCESS_TOKEN=${marker} src login`],
       [`{"cody.accessToken":"${cody}"}`, `{"cody.accessToken":"${marker}"}`],
       [`curl -H "Authorization: token ${token}" https://sourcegraph.com/.api/graphql`, `curl -H "Authorization: token ${marker}" https://sourcegraph.com/.api/graphql`],
     ]) {
