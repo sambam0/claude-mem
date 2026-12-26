@@ -463,6 +463,22 @@ describe('redactSensitive built-in patterns', () => {
       .toBe("AIRTABLE_API_KEY=<redacted type='airtable_token'/> tail");
   });
 
+  it('redacts Typeform personal access tokens, and leaves key names and placeholders alone', () => {
+    const token = 'tf' + 'p_' + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789abcdefgh' + '_' + '3mNoPqRsTuVwXy';
+    const marker = "<redacted type='typeform_token'/>";
+    for (const [input, expected] of [
+      [`TYPEFORM_TOKEN=${token} tail`, `TYPEFORM_TOKEN=${marker} tail`],
+      [`createClient({ token: '${token}' })`, `createClient({ token: '${marker}' })`],
+      [`{"access_token":"${token}"}`, `{"access_token":"${marker}"}`],
+      [`curl -H "Authorization: Bearer ${token}" https://api.typeform.com/me`, `curl -H "Authorization: Bearer ${marker}" https://api.typeform.com/me`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['tf' + 'p_token: string', 'tf' + 'p_example123', token + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Pulumi access tokens and Doppler personal tokens; split for push
   // protection too.
   const PULUMI_BODY = '0123456789abcdef0123' + '456789abcdef01234567';
@@ -1686,6 +1702,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'aws_session_token', input: 'SESSIONTOKEN=' + 'A'.repeat(100) },
     { name: 'azure_connection_key', input: 'ACCOUNTKEY=' + 'a'.repeat(86) + '==;SharedAccessKey=' + 'b'.repeat(43) + '=' },
     { name: 'github_pat', input:'ghp_' + 'a'.repeat(36) + ' github_pat_' + 'b'.repeat(82) },
+    { name: 'typeform_token', input: 'tf' + 'p_' + 'a'.repeat(59) },
     { name: 'openai_key', input: 'sk-' + 'a'.repeat(24) },
     { name: 'anthropic_key', input: 'sk-ant-' + 'a'.repeat(24) },
     { name: 'slack_token', input: 'xoxb-' + '1'.repeat(12) + ' xapp-' + '2'.repeat(12) },

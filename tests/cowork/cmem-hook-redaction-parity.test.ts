@@ -44,6 +44,7 @@ const SAMPLES: Record<string, Sample[]> = {
     { text: 'SharedAccessKey=' + rep('K', 43) + '=', secret: rep('K', 43) },
   ],
   github_pat: [{ text: 'ghp_' + rep('G', 36) }],
+  typeform_token: [{ text: 'tf' + 'p_' + rep('t', 40) }, { text: 'tf' + 'p_' + rep('T', 44) + '_' + rep('u', 14) }],
   openai_key: [{ text: 'sk-proj' + rep('O', 30) }],
   anthropic_key: [{ text: 'sk-ant-api03-' + rep('N', 30) }],
   slack_token: [{ text: 'xoxb-' + rep('1', 12) + '-' + rep('s', 12) }, { text: 'xoxe-1-' + rep('E', 20) }, { text: 'xapp-1-' + rep('P', 20) }],

@@ -221,6 +221,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   aws_session_token: (t) => PREFILTER_AWS_SESSION.test(t),
   azure_connection_key: (t) => PREFILTER_AZURE_KEY.test(t),
   github_pat: (t) => t.includes('_') && PREFILTER_GITHUB_PAT.test(t),
+  typeform_token: (t) => t.includes('tfp_'),
   openai_key: (t) => t.includes('sk-'),
   anthropic_key: (t) => t.includes('sk-ant-'),
   slack_token: (t) => t.includes('xox') || t.includes('xapp-'),
@@ -330,6 +331,10 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // (https://learn.microsoft.com/azure/storage/common/storage-configure-connection-string).
   { name: 'azure_connection_key', regex: new RegExp(`${keyedLookbehind(String.raw`\b(?:AccountKey|SharedAccessKey)`)}(?:[A-Za-z0-9+/]{86}==|[A-Za-z0-9+/]{43}=)(?![A-Za-z0-9+/=])`, 'gi') },
   { name: 'github_pat',      regex: /\bgh[oprsu]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{82}\b/g },
+  // Typeform personal access tokens (`tfp_` + 40-59 characters, the shape in
+  // TruffleHog's `typeform/v2` detector), which TYPEFORM_TOKEN lines and
+  // `Authorization: Bearer` headers print.
+  { name: 'typeform_token', regex: /\btfp_[A-Za-z0-9_]{40,59}(?!\w)/g },
   // openai_key, anthropic_key, slack_token, jwt and google_api_key end in a
   // class that includes `-`. A closing `\b` after a `-` needs a word character
   // to follow, so a Google key ending in `-` was not redacted at all and the
