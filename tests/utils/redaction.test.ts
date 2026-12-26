@@ -558,7 +558,7 @@ describe('redactSensitive built-in patterns', () => {
     const marker = "<redacted type='circleci_token'/>";
     for (const [input, expected] of [
       [`CIRCLECI_CLI_TOKEN=${key} tail`, `CIRCLECI_CLI_TOKEN=${marker} tail`],
-      [`circleci setup --no-prompt --token ${key}`, `circleci setup --no-prompt --token ${marker}`],
+      [`circleci setup --no-prompt --host https://circleci.com --token ${key}`, `circleci setup --no-prompt --host https://circleci.com --token ${marker}`],
       [`{"env":{"CIRCLECI_TOKEN":"${key}"}}`, `{"env":{"CIRCLECI_TOKEN":"${marker}"}}`],
       [`curl -H "Circle-Token: ${key}" https://circleci.com/api/v2/me`, `curl -H "Circle-Token: ${marker}" https://circleci.com/api/v2/me`],
     ]) {

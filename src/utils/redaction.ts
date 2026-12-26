@@ -411,8 +411,8 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   { name: 'shopify_token',   regex: /\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b/g },
   // CircleCI personal API tokens (`CCIPAT_` + 22 characters + `_` + 40 hex, the
   // format TruffleHog's circleci v2 detector matches), which CIRCLECI_CLI_TOKEN
-  // lines, `circleci setup --token` commands, MCP server configs and
-  // `Circle-Token` headers print.
+  // lines, `circleci setup --no-prompt --host https://circleci.com --token …` commands,
+  // MCP server configs and `Circle-Token` headers print.
   { name: 'circleci_token',  regex: /\bCCIPAT_[A-Za-z0-9]{22}_[a-fA-F0-9]{40}(?!\w)/g },
   // PyPI API tokens: `pypi-` + a base64url macaroon whose header always
   // starts `AgE` (pypi.org and test.pypi.org alike), printed by `twine`,
