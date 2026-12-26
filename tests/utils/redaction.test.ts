@@ -493,6 +493,23 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts Infisical service tokens, and leaves key names and placeholders alone', () => {
+    const key = 's' + 't.' + '01234567-89ab-cdef-0123-456789abcdef' + '.' + '0123456789abcdef' + '0123456789abcdef' + '.' + '0123456789abcdef' + '0123456789abcdef';
+    const marker = "<redacted type='infisical_token'/>";
+    for (const [input, expected] of [
+      [`INFISICAL_TOKEN=${key} tail`, `INFISICAL_TOKEN=${marker} tail`],
+      [`infisical run --token=${key} -- npm start`, `infisical run --token=${marker} -- npm start`],
+      [`{"serviceToken":"${key}"}`, `{"serviceToken":"${marker}"}`],
+      [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
+      [`INFISICAL_TOKEN=${key.slice(0, -33)} tail`, `INFISICAL_TOKEN=${marker} tail`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['s' + 't.key: string', 's' + 't.example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Heroku API keys and Atlassian API tokens; split for push protection too.
   const HEROKU_BODY = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ01234' + '56789_-aBcDeFgHiJkLmNoPqRsS';
   const ATLASSIAN_BODY = ('xYz0123456789_-aBcDeFgHiJkLmNoPqRsTuVw' + 'XyZ0123456789').repeat(3) + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ=0A1B2C';
@@ -1731,6 +1748,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'figma_token', input: 'figd_' + 'a'.repeat(40) },
     { name: 'airtable_token', input: 'pat' + 'a'.repeat(14) + '.' + 'b'.repeat(64) },
     { name: 'pulumi_token', input: 'pul-' + 'a'.repeat(40) },
+    { name: 'infisical_token', input: 's' + 't.' + '01234567-89ab-cdef-0123-456789abcdef' + '.' + 'a'.repeat(32) + '.' + 'b'.repeat(32) },
     { name: 'doppler_token', input: 'dp.pt.' + 'a'.repeat(43) },
     { name: 'heroku_key', input: 'HRKU-AA' + 'a'.repeat(58) },
     { name: 'atlassian_token', input: 'ATATT3' + 'a'.repeat(186) },

@@ -208,6 +208,7 @@ const PREFILTER_GENERIC_TOKEN = /token|secret|api[_-]key/i;
 const PREFILTER_AUTHORIZATION = /authorization/i;
 const PREFILTER_BEARER = /bearer/i;
 const PREFILTER_BASIC = /basic/i;
+const PREFILTER_INFISICAL = /st\.[0-9a-f]{8}-[0-9a-f]{4}-/;
 
 // Necessary-condition guards for each built-in and generic pattern. Returning
 // false proves the full regex cannot match; omitting a key fails safe by always
@@ -266,6 +267,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   figma_token: (t) => t.includes('figd_'),
   airtable_token: (t) => t.includes('pat'),
   pulumi_token: (t) => t.includes('pul-'),
+  infisical_token: (t) => PREFILTER_INFISICAL.test(t),
   doppler_token: (t) => t.includes('dp.'),
   heroku_key: (t) => t.includes('HRKU-AA'),
   atlassian_token: (t) => t.includes('ATATT3'),
@@ -503,6 +505,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // https://docs.doppler.com/reference/auth-token-formats lists; a service
   // token (`dp.st.`) can name its config before the body.
   { name: 'pulumi_token',    regex: /\bpul-[a-f0-9]{40}(?!\w)/g },
+  // Infisical service tokens (`st.` + a UUID + `.` + 32 hex, often followed by
+  // another `.` + 32 hex; the format TruffleHog's infisical detector matches),
+  // which INFISICAL_TOKEN lines, `infisical run --token=…` commands, SDK configs
+  // and `Authorization: Bearer` headers print.
+  { name: 'infisical_token', regex: /\bst\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{32}(?:\.[0-9a-f]{32})?(?![\w.])/g },
   { name: 'doppler_token',   regex: /\bdp\.(?:(?:pt|ct|sa|said|scim|audit)\.|st\.(?:[a-z0-9_-]{2,35}\.)?)[A-Za-z0-9]{40,44}(?!\w)/g },
   // Heroku API keys in the current format (`HRKU-AA` + 58 characters), which
   // HEROKU_API_KEY lines, `heroku auth:token` output and ~/.netrc dumps print.

@@ -89,6 +89,7 @@ Some commands print a credential with no key name next to it, so no pattern can 
 | `figma_token` | `figd_…` Figma personal access tokens (≥40 trailing chars) |
 | `airtable_token` | `pat….…` Airtable personal access tokens (`pat` + 14 alphanumerics + `.` + 64 hex chars) |
 | `pulumi_token` | `pul-…` Pulumi access tokens (40 hex chars) |
+| `infisical_token` | `st.…` Infisical service tokens (UUID + `.` + 32 hex, optionally `.` + 32 hex) |
 | `doppler_token` | `dp.pt.…`, `dp.st.…`, `dp.ct.…`, `dp.sa.…`, `dp.said.…`, `dp.scim.…` and `dp.audit.…` Doppler personal, service, CLI, service account, SCIM and audit tokens (40-44 trailing alphanumerics) |
 | `heroku_key` | `HRKU-AA…` Heroku API keys (58 trailing chars) |
 | `atlassian_token` | `ATATT3…` Atlassian API tokens for Jira, Confluence and Bitbucket (186 trailing chars). A token sent base64-encoded in an `Authorization: Basic` header hides the prefix, so only the generic `basic_auth` pattern (`CLAUDE_MEM_REDACT_GENERIC_ENABLED`) catches it |

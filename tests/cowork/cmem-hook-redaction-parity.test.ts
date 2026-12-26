@@ -94,6 +94,7 @@ const SAMPLES: Record<string, Sample[]> = {
   figma_token: [{ text: 'figd_' + rep('f', 40) }],
   airtable_token: [{ text: 'pat' + rep('A', 14) + '.' + rep('b', 64) }],
   pulumi_token: [{ text: 'pul-' + rep('d', 40) }],
+  infisical_token: [{ text: 's' + 't.' + rep('a', 8) + '-' + rep('b', 4) + '-' + rep('c', 4) + '-' + rep('d', 4) + '-' + rep('e', 12) + '.' + rep('f', 32) }],
   doppler_token: [{ text: 'dp.pt.' + rep('D', 43) }, { text: 'dp.st.dev.' + rep('E', 43) }],
   heroku_key: [{ text: 'HRKU-AA' + rep('h', 58) }],
   atlassian_token: [{ text: 'ATATT3' + rep('A', 186) }],
