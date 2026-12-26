@@ -129,6 +129,22 @@ describe('redactSensitive built-in patterns', () => {
       .toBe(":rubygems_api_key: <redacted type='rubygems_key'/> tail");
   });
 
+  it('redacts Frame.io API tokens, and leaves key names and placeholders alone', () => {
+    const token = 'fio' + '-u-' + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ012345' + '6789_-=abcdefghijklmnopqrstuvwxy';
+    const marker = "<redacted type='frameio_token'/>";
+    for (const [input, expected] of [
+      [`FRAMEIO_TOKEN=${token} tail`, `FRAMEIO_TOKEN=${marker} tail`],
+      [`new FrameioClient('${token}')`, `new FrameioClient('${marker}')`],
+      [`{"token":"${token}"}`, `{"token":"${marker}"}`],
+      [`curl -H "Authorization: Bearer ${token}" https://api.frame.io/v2/me`, `curl -H "Authorization: Bearer ${marker}" https://api.frame.io/v2/me`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['fio' + '-u-token: string', 'fio' + '-u-example123', token + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Databricks PATs (`dapi` + 32 hex) and HashiCorp Vault service/batch
   // tokens (`hvs.` / `hvb.` + base64url). Fixtures are split for push
   // protection too.
@@ -1711,6 +1727,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'shopify_token', input: 'shpat_' + 'a'.repeat(32) },
     { name: 'pypi_token', input: 'pypi-AgE' + 'a'.repeat(55) },
     { name: 'rubygems_key', input: 'rubygems_' + 'a'.repeat(48) },
+    { name: 'frameio_token', input: 'fio' + '-u-' + 'a'.repeat(64) },
     { name: 'databricks_token', input: 'dapi' + 'a'.repeat(32) },
     { name: 'vault_token', input: 'hvs.' + 'a'.repeat(95) + ' hvb.' + 'b'.repeat(145) },
     { name: 'nvidia_nim_key', input: 'nvapi-' + 'a'.repeat(32) },
