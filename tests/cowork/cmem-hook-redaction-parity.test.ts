@@ -35,6 +35,7 @@ const SAMPLES: Record<string, Sample[]> = {
     { text: 'AWS_SECRET_ACCESS_KEY=' + rep('w', 40), secret: rep('w', 40) },
     { text: 'aws configure set aws_secret_access_key ' + rep('v', 40), secret: rep('v', 40) },
   ],
+  posthog_key: [{ text: 'ph' + 'x_' + rep('h', 47) }],
   aws_session_token: [
     { text: 'AWS_SESSION_TOKEN=' + rep('t', 120), secret: rep('t', 120) },
     { text: 'aws configure set aws_session_token ' + rep('u', 120), secret: rep('u', 120) },

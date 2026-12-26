@@ -787,6 +787,22 @@ text after`;
     expect(redactJsonStrings({ SecretAccessKey: secret }, disabled)).toEqual({ SecretAccessKey: secret });
   });
 
+  it('redacts PostHog personal API keys, and leaves key names and placeholders alone', () => {
+    const key = 'ph' + 'x_' + 'aBcDeFgHiJkLmNoPqRsTuVw' + 'XyZ0123456789aBcDeFgHiJk';
+    const marker = "<redacted type='posthog_key'/>";
+    for (const [input, expected] of [
+      [`POSTHOG_PERSONAL_API_KEY=${key} tail`, `POSTHOG_PERSONAL_API_KEY=${marker} tail`],
+      [`POSTHOG_CLI_API_KEY=${key} posthog-cli sourcemap upload`, `POSTHOG_CLI_API_KEY=${marker} posthog-cli sourcemap upload`],
+      [`new PostHog(token, { personalApiKey: '${key}' })`, `new PostHog(token, { personalApiKey: '${marker}' })`],
+      [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['ph' + 'x_key: string', 'ph' + 'x_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it('redacts the AWS session token of temporary credentials', () => {
     const token = 'IQoJb3JpZ2luX2VjEJr//////////wEaCXVzLWVhc3QtMSJHMEUCIQDexample+sessiontokenvalue0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij==';
     const marker = "<redacted type='aws_session_token'/>";
@@ -1683,6 +1699,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'url_credentials', input: 'POSTGRES://user:secretpass@db.example.com/app' },
     { name: 'aws_access_key', input: 'AKIA1234567890ABCDEF and ASIA1234567890ABCDEF' },
     { name: 'aws_secret_key', input: 'AWS_SECRET_ACCESS_KEY=' + 'A'.repeat(40) + ' SecretAccessKey="' + 'B'.repeat(40) + '"' },
+    { name: 'posthog_key', input: 'ph' + 'x_' + 'a'.repeat(47) },
     { name: 'aws_session_token', input: 'SESSIONTOKEN=' + 'A'.repeat(100) },
     { name: 'azure_connection_key', input: 'ACCOUNTKEY=' + 'a'.repeat(86) + '==;SharedAccessKey=' + 'b'.repeat(43) + '=' },
     { name: 'github_pat', input:'ghp_' + 'a'.repeat(36) + ' github_pat_' + 'b'.repeat(82) },
