@@ -72,6 +72,7 @@ const SAMPLES: Record<string, Sample[]> = {
   brevo_key: [{ text: 'xkeysib-' + rep('e', 64) + '-' + rep('V', 16) }],
   digitalocean_token: [{ text: 'dop_v1_' + rep('d', 64) }],
   shopify_token: [{ text: 'shpat_' + rep('f', 32) }],
+  circleci_token: [{ text: 'CCI' + 'PAT_' + rep('c', 22) + '_' + rep('a', 40) }],
   pypi_token: [{ text: 'pypi-AgE' + rep('p', 50) }],
   rubygems_key: [{ text: 'rubygems_' + rep('c', 48) }],
   databricks_token: [{ text: 'dapi' + rep('b', 32) }],

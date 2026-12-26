@@ -553,6 +553,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(Object.keys(result.counts)).toEqual([name]);
   });
 
+  it('redacts CircleCI personal API tokens, and leaves key names and placeholders alone', () => {
+    const key = 'CCI' + 'PAT_' + 'aBcDeFgHiJk' + 'LmNoPqRsTuV' + '_' + '0123456789abcdef0123' + '456789abcdef01234567';
+    const marker = "<redacted type='circleci_token'/>";
+    for (const [input, expected] of [
+      [`CIRCLECI_CLI_TOKEN=${key} tail`, `CIRCLECI_CLI_TOKEN=${marker} tail`],
+      [`circleci setup --no-prompt --token ${key}`, `circleci setup --no-prompt --token ${marker}`],
+      [`{"env":{"CIRCLECI_TOKEN":"${key}"}}`, `{"env":{"CIRCLECI_TOKEN":"${marker}"}}`],
+      [`curl -H "Circle-Token: ${key}" https://circleci.com/api/v2/me`, `curl -H "Circle-Token: ${marker}" https://circleci.com/api/v2/me`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['CCI' + 'PAT_key: string', 'CCI' + 'PAT_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it.each(['key', 'smtp'])('redacts a Brevo x%ssib- key', (kind) => {
     const key = 'x' + kind + 'sib-' + '0123456789abcdef'.repeat(4) + '-' + 'aBcDeFgHiJkL0123';
     expect(redactSensitive(`BREVO_KEY=${key} tail`, cfg).redacted)
@@ -1709,6 +1725,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'brevo_key', input: 'xkeysib-' + 'a'.repeat(64) + '-' + 'b'.repeat(16) },
     { name: 'digitalocean_token', input: 'dop_v1_' + 'a'.repeat(64) },
     { name: 'shopify_token', input: 'shpat_' + 'a'.repeat(32) },
+    { name: 'circleci_token', input: 'CCI' + 'PAT_' + 'a'.repeat(22) + '_' + 'b'.repeat(40) },
     { name: 'pypi_token', input: 'pypi-AgE' + 'a'.repeat(55) },
     { name: 'rubygems_key', input: 'rubygems_' + 'a'.repeat(48) },
     { name: 'databricks_token', input: 'dapi' + 'a'.repeat(32) },

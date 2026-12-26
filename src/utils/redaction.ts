@@ -244,6 +244,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   brevo_key: (t) => t.includes('sib-'),
   digitalocean_token: (t) => t.includes('_v1_'),
   shopify_token: (t) => t.includes('shp') && t.includes('_'),
+  circleci_token: (t) => t.includes('CCIPAT_'),
   pypi_token: (t) => t.includes('pypi-AgE'),
   rubygems_key: (t) => t.includes('rubygems_'),
   databricks_token: (t) => t.includes('dapi'),
@@ -408,6 +409,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   { name: 'sendgrid_key',    regex: /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}(?![\w-])/g },
   { name: 'digitalocean_token', regex: /\bdo[opr]_v1_[a-f0-9]{64}\b/g },
   { name: 'shopify_token',   regex: /\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b/g },
+  // CircleCI personal API tokens (`CCIPAT_` + 22 characters + `_` + 40 hex, the
+  // format TruffleHog's circleci v2 detector matches), which CIRCLECI_CLI_TOKEN
+  // lines, `circleci setup --token` commands, MCP server configs and
+  // `Circle-Token` headers print.
+  { name: 'circleci_token',  regex: /\bCCIPAT_[A-Za-z0-9]{22}_[a-fA-F0-9]{40}(?!\w)/g },
   // PyPI API tokens: `pypi-` + a base64url macaroon whose header always
   // starts `AgE` (pypi.org and test.pypi.org alike), printed by `twine`,
   // `uv publish` and `~/.pypirc` dumps. Real tokens run past 150 characters.
