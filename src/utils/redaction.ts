@@ -201,6 +201,7 @@ const PREFILTER_AWS_SESSION = /aws_session_token|sessiontoken/i;
 const PREFILTER_AZURE_KEY = /accountkey|sharedaccesskey/i;
 const PREFILTER_GITHUB_PAT =/gh[oprsu]_|github_pat_/;
 const PREFILTER_GITLAB = /gl(?:pat|dt|rtr?|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat|oas)-/;
+const PREFILTER_INFISICAL = /st\.[0-9a-f]{8}-[0-9a-f]{4}-/;
 const PREFILTER_SLACK_WEBHOOK = /hooks\.slack\.com/i;
 const PREFILTER_DISCORD_WEBHOOK = /discord(?:app)?\.com/i;
 const PREFILTER_GENERIC_PASSWORD = /passw|_pwd/i;
@@ -208,7 +209,6 @@ const PREFILTER_GENERIC_TOKEN = /token|secret|api[_-]key/i;
 const PREFILTER_AUTHORIZATION = /authorization/i;
 const PREFILTER_BEARER = /bearer/i;
 const PREFILTER_BASIC = /basic/i;
-const PREFILTER_INFISICAL = /st\.[0-9a-f]{8}-[0-9a-f]{4}-/;
 
 // Necessary-condition guards for each built-in and generic pattern. Returning
 // false proves the full regex cannot match; omitting a key fails safe by always
@@ -509,7 +509,7 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // another `.` + 32 hex; the format TruffleHog's infisical detector matches),
   // which INFISICAL_TOKEN lines, `infisical run --token=…` commands, SDK configs
   // and `Authorization: Bearer` headers print.
-  { name: 'infisical_token', regex: /\bst\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{32}(?:\.[0-9a-f]{32})?(?![\w.])/g },
+  { name: 'infisical_token', regex: /\bst\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{32}(?:\.[0-9a-f]{32})?(?!\w|\.\w)/g },
   { name: 'doppler_token',   regex: /\bdp\.(?:(?:pt|ct|sa|said|scim|audit)\.|st\.(?:[a-z0-9_-]{2,35}\.)?)[A-Za-z0-9]{40,44}(?!\w)/g },
   // Heroku API keys in the current format (`HRKU-AA` + 58 characters), which
   // HEROKU_API_KEY lines, `heroku auth:token` output and ~/.netrc dumps print.

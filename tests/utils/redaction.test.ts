@@ -502,6 +502,8 @@ describe('redactSensitive built-in patterns', () => {
       [`{"serviceToken":"${key}"}`, `{"serviceToken":"${marker}"}`],
       [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
       [`INFISICAL_TOKEN=${key.slice(0, -33)} tail`, `INFISICAL_TOKEN=${marker} tail`],
+      [`Use ${key.slice(0, -33)}.`, `Use ${marker}.`],
+      [`Use ${key}.`, `Use ${marker}.`],
     ]) {
       expect(redactSensitive(input, cfg).redacted).toBe(expected);
     }
