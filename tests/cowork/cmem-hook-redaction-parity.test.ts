@@ -68,6 +68,7 @@ const SAMPLES: Record<string, Sample[]> = {
   docker_pat: [{ text: 'dckr_pat_' + rep('k', 27) }, { text: 'dckr_oat_' + rep('k', 27) }],
   linear_key: [{ text: 'lin_api_' + rep('l', 40) }],
   notion_token: [{ text: 'ntn_' + rep('T', 46) }],
+  buildkite_token: [{ text: 'bk' + 'ua_' + rep('k', 40) }],
   sendgrid_key: [{ text: 'SG.' + rep('x', 22) + '.' + rep('z', 43) }],
   brevo_key: [{ text: 'xkeysib-' + rep('e', 64) + '-' + rep('V', 16) }],
   digitalocean_token: [{ text: 'dop_v1_' + rep('d', 64) }],

@@ -240,6 +240,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   docker_pat: (t) => t.includes('dckr_'),
   linear_key: (t) => t.includes('lin_api_'),
   notion_token: (t) => t.includes('ntn_') || t.includes('secret_'),
+  buildkite_token: (t) => t.includes('bkua_'),
   sendgrid_key: (t) => t.includes('SG.'),
   brevo_key: (t) => t.includes('sib-'),
   digitalocean_token: (t) => t.includes('_v1_'),
@@ -396,6 +397,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // `secret_` words and short look-alikes out.
   { name: 'linear_key',      regex: /\blin_api_[A-Za-z0-9]{40}(?!\w)/g },
   { name: 'notion_token',    regex: /\b(?:ntn_[A-Za-z0-9]{46}|secret_[A-Za-z0-9]{43})(?!\w)/g },
+  // Buildkite API access tokens (`bkua_` + 40 characters, the format TruffleHog's
+  // buildkite v2 detector matches), which BUILDKITE_API_TOKEN lines,
+  // `bk configure … --token` commands, MCP server configs and
+  // `Authorization: Bearer` headers print.
+  { name: 'buildkite_token', regex: /\bbkua_[a-z0-9]{40}(?!\w)/g },
   // Brevo (formerly Sendinblue) API keys (`xkeysib-`) and SMTP keys
   // (`xsmtpsib-`), both + 64 hex + `-` + 16 alphanumerics, which BREVO_API_KEY
   // lines, mailer configs and `curl -H 'api-key: …'` commands print.

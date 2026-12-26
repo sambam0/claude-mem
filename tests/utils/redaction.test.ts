@@ -283,6 +283,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts Buildkite API access tokens, and leaves key names and placeholders alone', () => {
+    const key = 'bk' + 'ua_' + '0123456789abcdefghij' + 'klmnopqrstuvwxyz0123';
+    const marker = "<redacted type='buildkite_token'/>";
+    for (const [input, expected] of [
+      [`BUILDKITE_API_TOKEN=${key} tail`, `BUILDKITE_API_TOKEN=${marker} tail`],
+      [`bk configure --org my-org --token ${key}`, `bk configure --org my-org --token ${marker}`],
+      [`{"env":{"BUILDKITE_API_TOKEN":"${key}"}}`, `{"env":{"BUILDKITE_API_TOKEN":"${marker}"}}`],
+      [`curl -H "Authorization: Bearer ${key}" https://api.buildkite.com/v2/user`, `curl -H "Authorization: Bearer ${marker}" https://api.buildkite.com/v2/user`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['bk' + 'ua_key: string', 'bk' + 'ua_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Groq and xAI API keys; split for push protection too.
   const GROQ_BODY = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ' + '0123456789aBcDeFgHiJkLmNoP';
   const XAI_BODY = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789aBcD' + 'eFgHiJkLmNoPqRsTuVwXyZ0123456789aBcDeFgH';
@@ -1705,6 +1721,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'docker_pat', input: 'dckr_pat_' + 'a'.repeat(27) },
     { name: 'linear_key', input: 'lin_api_' + 'a'.repeat(40) },
     { name: 'notion_token', input: 'ntn_' + 'a'.repeat(46) + ' secret_' + 'b'.repeat(43) },
+    { name: 'buildkite_token', input: 'bk' + 'ua_' + 'a'.repeat(40) },
     { name: 'sendgrid_key', input: 'SG.' + 'a'.repeat(22) + '.' + 'b'.repeat(43) },
     { name: 'brevo_key', input: 'xkeysib-' + 'a'.repeat(64) + '-' + 'b'.repeat(16) },
     { name: 'digitalocean_token', input: 'dop_v1_' + 'a'.repeat(64) },
