@@ -96,6 +96,7 @@ const SAMPLES: Record<string, Sample[]> = {
   pulumi_token: [{ text: 'pul-' + rep('d', 40) }],
   doppler_token: [{ text: 'dp.pt.' + rep('D', 43) }, { text: 'dp.st.dev.' + rep('E', 43) }],
   heroku_key: [{ text: 'HRKU-AA' + rep('h', 58) }],
+  prefect_key: [{ text: 'pn' + 'u_' + rep('n', 36) }],
   atlassian_token: [{ text: 'ATATT3' + rep('A', 186) }],
   slack_webhook: [{ text: 'https://hooks.slack.com/services/T0000000/B0000000/' + rep('K', 24), secret: rep('K', 24) }],
   discord_webhook: [{ text: 'https://discord.com/api/webhooks/12345678901234567/' + rep('C', 60), secret: rep('C', 60) }],

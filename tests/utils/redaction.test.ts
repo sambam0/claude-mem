@@ -519,6 +519,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts Prefect Cloud API keys, and leaves key names and placeholders alone', () => {
+    const key = 'pn' + 'u_' + 'aBcDeFgHiJkLmNoPqR' + 'sTuVwXyZ0123456789';
+    const marker = "<redacted type='prefect_key'/>";
+    for (const [input, expected] of [
+      [`PREFECT_API_KEY=${key} tail`, `PREFECT_API_KEY=${marker} tail`],
+      [`prefect cloud login -k ${key}`, `prefect cloud login -k ${marker}`],
+      [`[profiles.cloud]\nPREFECT_API_KEY = "${key}"`, `[profiles.cloud]\nPREFECT_API_KEY = "${marker}"`],
+      [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['pn' + 'u_key: string', 'pn' + 'u_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it.each([
     'glpat-short',
     'gldt-short',
@@ -1733,6 +1749,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'pulumi_token', input: 'pul-' + 'a'.repeat(40) },
     { name: 'doppler_token', input: 'dp.pt.' + 'a'.repeat(43) },
     { name: 'heroku_key', input: 'HRKU-AA' + 'a'.repeat(58) },
+    { name: 'prefect_key', input: 'pn' + 'u_' + 'a'.repeat(36) },
     { name: 'atlassian_token', input: 'ATATT3' + 'a'.repeat(186) },
     { name: 'slack_webhook', input: 'https://HOOKS.SLACK.COM/services/T12345678/B12345678/' + 'a'.repeat(24) },
     { name: 'discord_webhook', input: 'https://PTB.DISCORDAPP.COM/api/webhooks/123456789012345678/' + 'a'.repeat(64) },

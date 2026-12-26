@@ -268,6 +268,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   pulumi_token: (t) => t.includes('pul-'),
   doppler_token: (t) => t.includes('dp.'),
   heroku_key: (t) => t.includes('HRKU-AA'),
+  prefect_key: (t) => t.includes('pnu_'),
   atlassian_token: (t) => t.includes('ATATT3'),
   slack_webhook: (t) => PREFILTER_SLACK_WEBHOOK.test(t),
   discord_webhook: (t) => PREFILTER_DISCORD_WEBHOOK.test(t),
@@ -509,6 +510,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // Atlassian API tokens (`ATATT3` + 186 characters), which JIRA_API_TOKEN /
   // CONFLUENCE_API_TOKEN lines and `acli` / `curl -u user:token` commands print.
   { name: 'heroku_key',      regex: /\bHRKU-AA[0-9A-Za-z_-]{58}(?![\w-])/g },
+  // Prefect Cloud API keys (`pnu_` + 36 alphanumerics, the format Gitleaks'
+  // prefect-api-token rule and TruffleHog's prefect detector match), which
+  // PREFECT_API_KEY lines, `prefect cloud login -k` commands, profiles.toml
+  // dumps and `Authorization: Bearer` headers print.
+  { name: 'prefect_key',     regex: /\bpnu_[A-Za-z0-9]{36}(?!\w)/g },
   { name: 'atlassian_token', regex: /\bATATT3[A-Za-z0-9_=-]{186}(?![\w=-])/g },
   // Incoming webhook URLs carry their secret in the path, so anyone holding
   // one can post to the channel: Slack (`hooks.slack.com/services/T…/B…/…`,
