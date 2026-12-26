@@ -64,6 +64,7 @@ const SAMPLES: Record<string, Sample[]> = {
   huggingface_token: [{ text: 'hf_' + rep('H', 34) }],
   replicate_token: [{ text: 'r8_' + rep('R', 37) }],
   planetscale_token: [{ text: 'pscale_tkn_' + rep('t', 43) }, { text: 'mysql -ppscale_pw_' + rep('w', 43), secret: 'pscale_pw_' + rep('w', 43) }],
+  contentful_token: [{ text: 'CF' + 'PAT-' + rep('C', 43) }],
   npm_token: [{ text: 'npm_' + rep('n', 36) }],
   docker_pat: [{ text: 'dckr_pat_' + rep('k', 27) }, { text: 'dckr_oat_' + rep('k', 27) }],
   linear_key: [{ text: 'lin_api_' + rep('l', 40) }],

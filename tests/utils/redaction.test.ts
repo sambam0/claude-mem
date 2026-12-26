@@ -195,6 +195,22 @@ describe('redactSensitive built-in patterns', () => {
       .toBe("pscale branch list app --service-token <redacted type='planetscale_token'/> --org acme");
   });
 
+  it('redacts Contentful personal access tokens, and leaves key names and placeholders alone', () => {
+    const key = 'CF' + 'PAT-' + 'aBcDeFgHiJkLmNoPqRsT' + 'uVwXyZ0123456789aBcDe' + '_-';
+    const marker = "<redacted type='contentful_token'/>";
+    for (const [input, expected] of [
+      [`CONTENTFUL_MANAGEMENT_TOKEN=${key} tail`, `CONTENTFUL_MANAGEMENT_TOKEN=${marker} tail`],
+      [`contentful space list --management-token ${key}`, `contentful space list --management-token ${marker}`],
+      [`contentful.createClient({ accessToken: '${key}' })`, `contentful.createClient({ accessToken: '${marker}' })`],
+      [`{"headers":{"Authorization":"Bearer ${key}"}}`, `{"headers":{"Authorization":"Bearer ${marker}"}}`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['CF' + 'PAT-key: string', 'CF' + 'PAT-example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it.each(['k', 'ut', 'at'])('redacts a Cloudflare cf%s_ token', (kind) => {
     const token = 'cf' + kind + '_' + 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789aBcD' + '1a2b3c4d';
     expect(redactSensitive(`CLOUDFLARE_API_TOKEN=${token} tail`, cfg).redacted)
@@ -1701,6 +1717,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'huggingface_token', input: 'hf_' + 'a'.repeat(32) },
     { name: 'replicate_token', input: 'r8_' + 'a'.repeat(37) },
     { name: 'planetscale_token', input: 'pscale_tkn_' + 'a'.repeat(43) },
+    { name: 'contentful_token', input: 'CF' + 'PAT-' + 'a'.repeat(43) },
     { name: 'npm_token', input: 'npm_' + 'a'.repeat(36) },
     { name: 'docker_pat', input: 'dckr_pat_' + 'a'.repeat(27) },
     { name: 'linear_key', input: 'lin_api_' + 'a'.repeat(40) },

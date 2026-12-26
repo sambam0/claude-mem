@@ -236,6 +236,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   huggingface_token: (t) => t.includes('hf_'),
   replicate_token: (t) => t.includes('r8_'),
   planetscale_token: (t) => t.includes('pscale_'),
+  contentful_token: (t) => t.includes('CFPAT-'),
   npm_token: (t) => t.includes('npm_'),
   docker_pat: (t) => t.includes('dckr_'),
   linear_key: (t) => t.includes('lin_api_'),
@@ -387,6 +388,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // `mysql -p…` commands take as an argument with no key name next to them. mysql
   // wants its password joined to `-p`, where there is no word boundary.
   { name: 'planetscale_token', regex: /(?<=\b|-p)pscale_(?:tkn|oauth|pw)_[A-Za-z0-9_.=-]{32,}(?!\w)/g },
+  // Contentful personal access tokens (`CFPAT-` + 43 characters, the format
+  // TruffleHog's contentfulpersonalaccesstoken detector matches), which
+  // CONTENTFUL_MANAGEMENT_TOKEN lines, `contentful … --management-token`
+  // commands, SDK `accessToken` options and `Authorization: Bearer` headers print.
+  { name: 'contentful_token', regex: /\bCFPAT-[A-Za-z0-9_-]{43}(?![\w-])/g },
   { name: 'npm_token',       regex: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { name: 'docker_pat',     regex: /\bdckr_[po]at_[A-Za-z0-9_-]{27,}(?!\w)/g },
   // Linear personal API keys (`lin_api_` + 40 alphanumerics) and Notion
