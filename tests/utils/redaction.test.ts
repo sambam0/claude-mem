@@ -44,6 +44,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(Object.keys(result.counts)).toEqual([name]);
   });
 
+  it('redacts Resend API keys, and leaves key names and placeholders alone', () => {
+    const key = 'r' + 'e_' + '12345678' + '_' + '9ABCDEFGHJKL' + 'MNPQRSTUVWXY';
+    const marker = "<redacted type='resend_key'/>";
+    for (const [input, expected] of [
+      [`RESEND_API_KEY=${key} tail`, `RESEND_API_KEY=${marker} tail`],
+      [`resend emails list --api-key ${key}`, `resend emails list --api-key ${marker}`],
+      [`const resend = new Resend('${key}');`, `const resend = new Resend('${marker}');`],
+      [`curl -H "Authorization: Bearer ${key}" https://api.resend.com/emails`, `curl -H "Authorization: Bearer ${marker}" https://api.resend.com/emails`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['r' + 'e_key: string', 'r' + 'e_example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // A closing `\b` after a trailing `-` needs a word character to follow, so
   // these keys were missed entirely (Google) or kept their final `-`.
   it.each([
@@ -1687,6 +1703,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'azure_connection_key', input: 'ACCOUNTKEY=' + 'a'.repeat(86) + '==;SharedAccessKey=' + 'b'.repeat(43) + '=' },
     { name: 'github_pat', input:'ghp_' + 'a'.repeat(36) + ' github_pat_' + 'b'.repeat(82) },
     { name: 'openai_key', input: 'sk-' + 'a'.repeat(24) },
+    { name: 'resend_key', input: 'r' + 'e_' + 'a'.repeat(8) + '_' + 'b'.repeat(24) },
     { name: 'anthropic_key', input: 'sk-ant-' + 'a'.repeat(24) },
     { name: 'slack_token', input: 'xoxb-' + '1'.repeat(12) + ' xapp-' + '2'.repeat(12) },
     { name: 'telegram_bot_token', input: '123456789:A' + 'a'.repeat(34) },

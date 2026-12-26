@@ -45,6 +45,7 @@ const SAMPLES: Record<string, Sample[]> = {
   ],
   github_pat: [{ text: 'ghp_' + rep('G', 36) }],
   openai_key: [{ text: 'sk-proj' + rep('O', 30) }],
+  resend_key: [{ text: 'r' + 'e_' + rep('R', 8) + '_' + rep('s', 24) }],
   anthropic_key: [{ text: 'sk-ant-api03-' + rep('N', 30) }],
   slack_token: [{ text: 'xoxb-' + rep('1', 12) + '-' + rep('s', 12) }, { text: 'xoxe-1-' + rep('E', 20) }, { text: 'xapp-1-' + rep('P', 20) }],
   telegram_bot_token: [{ text: '123456789:A' + rep('u', 34) }, { text: 'https://api.telegram.org/bot987654321:A' + rep('U', 34) + '/getMe', secret: rep('U', 34) }],

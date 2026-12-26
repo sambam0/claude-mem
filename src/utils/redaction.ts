@@ -208,6 +208,7 @@ const PREFILTER_GENERIC_TOKEN = /token|secret|api[_-]key/i;
 const PREFILTER_AUTHORIZATION = /authorization/i;
 const PREFILTER_BEARER = /bearer/i;
 const PREFILTER_BASIC = /basic/i;
+const PREFILTER_RESEND = /re_[1-9A-HJ-NP-Za-km-z]{8}_/;
 
 // Necessary-condition guards for each built-in and generic pattern. Returning
 // false proves the full regex cannot match; omitting a key fails safe by always
@@ -222,6 +223,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   azure_connection_key: (t) => PREFILTER_AZURE_KEY.test(t),
   github_pat: (t) => t.includes('_') && PREFILTER_GITHUB_PAT.test(t),
   openai_key: (t) => t.includes('sk-'),
+  resend_key: (t) => PREFILTER_RESEND.test(t),
   anthropic_key: (t) => t.includes('sk-ant-'),
   slack_token: (t) => t.includes('xox') || t.includes('xapp-'),
   telegram_bot_token: (t) => t.includes(':A'),
@@ -336,6 +338,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // others left their final `-` in the stored text. `(?!\w)` is the same
   // "the token ends here" check without that gap.
   { name: 'openai_key',      regex: /\bsk-(?!ant-)[A-Za-z0-9_-]{20,}(?!\w)/g },
+  // Resend API keys (`re_` + 8 base58 characters + `_` + 24, the format
+  // TruffleHog's resend detector matches), which RESEND_API_KEY lines,
+  // `resend … --api-key` commands, `new Resend('…')` calls and
+  // `Authorization: Bearer` headers print.
+  { name: 'resend_key',      regex: /\bre_[1-9A-HJ-NP-Za-km-z]{8}_[1-9A-HJ-NP-Za-km-z]{24}(?!\w)/g },
   { name: 'anthropic_key',   regex: /\bsk-ant-[A-Za-z0-9_-]{20,}(?!\w)/g },
   // Slack bot/user/legacy tokens (`xoxb-`, `xoxp-`, …), refresh tokens from
   // token rotation (`xoxe-`) and app-level Socket Mode tokens (`xapp-`).
