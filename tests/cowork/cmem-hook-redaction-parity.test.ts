@@ -47,6 +47,7 @@ const SAMPLES: Record<string, Sample[]> = {
   openai_key: [{ text: 'sk-proj' + rep('O', 30) }],
   anthropic_key: [{ text: 'sk-ant-api03-' + rep('N', 30) }],
   slack_token: [{ text: 'xoxb-' + rep('1', 12) + '-' + rep('s', 12) }, { text: 'xoxe-1-' + rep('E', 20) }, { text: 'xapp-1-' + rep('P', 20) }],
+  sourcegraph_token: [{ text: 'sg' + 'p_' + rep('a', 16) + '_' + rep('b', 40) }, { text: 'sg' + 'p_local_' + rep('c', 40) }, { text: 'sg' + 'p_' + rep('d', 40) }, { text: 'sl' + 'k_' + rep('e', 64) }],
   telegram_bot_token: [{ text: '123456789:A' + rep('u', 34) }, { text: 'https://api.telegram.org/bot987654321:A' + rep('U', 34) + '/getMe', secret: rep('U', 34) }],
   jwt: [{ text: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.' + rep('j', 20) }],
   private_key_pem: [

@@ -224,6 +224,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   openai_key: (t) => t.includes('sk-'),
   anthropic_key: (t) => t.includes('sk-ant-'),
   slack_token: (t) => t.includes('xox') || t.includes('xapp-'),
+  sourcegraph_token: (t) => t.includes('sgp_') || t.includes('slk_'),
   telegram_bot_token: (t) => t.includes(':A'),
   jwt: (t) =>t.includes('eyJ'),
   private_key_pem: (t) => t.includes('PRIVATE KEY'),
@@ -340,6 +341,11 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // Slack bot/user/legacy tokens (`xoxb-`, `xoxp-`, …), refresh tokens from
   // token rotation (`xoxe-`) and app-level Socket Mode tokens (`xapp-`).
   { name: 'slack_token',     regex: /\b(?:xox[abeprs]|xapp)-[A-Za-z0-9-]{10,}(?!\w)/g },
+  // Sourcegraph access tokens (`sgp_` + 40 hex, optionally with a 16-hex or
+  // `local` instance part) and Cody Gateway keys (`slk_` + 64 hex), per Gitleaks
+  // and TruffleHog, which SRC_ACCESS_TOKEN lines and `Authorization: token`
+  // headers print. Bare 40-hex legacy tokens look like git SHAs and are kept.
+  { name: 'sourcegraph_token', regex: /\b(?:sgp_(?:[a-fA-F0-9]{16}|local)_[a-fA-F0-9]{40}|sgp_[a-fA-F0-9]{40}|slk_[a-f0-9]{64})(?!\w)/g },
   // Telegram bot tokens (`<bot id>:A` + 34 characters), which
   // CLAUDE_MEM_TELEGRAM_BOT_TOKEN lines and `api.telegram.org/bot<token>/…`
   // URLs print; the `bot` in the URL is kept.

@@ -81,6 +81,24 @@ describe('redactSensitive built-in patterns', () => {
       .toBe(`curl https://api.telegram.org/bot${marker}/getMe`);
   });
 
+  it('redacts Sourcegraph access tokens and Cody keys, and leaves key names and placeholders alone', () => {
+    const token = 'sg' + 'p_' + '0123456789abcdef' + '_' + '0123456789abcdef0123' + '456789abcdef01234567';
+    const local = 'sg' + 'p_local_' + '0123456789abcdef0123' + '456789abcdef01234567';
+    const cody = 'sl' + 'k_' + '0123456789abcdef'.repeat(4);
+    const marker = "<redacted type='sourcegraph_token'/>";
+    for (const [input, expected] of [
+      [`SRC_ACCESS_TOKEN=${token} tail`, `SRC_ACCESS_TOKEN=${marker} tail`],
+      [`src login --access-token=${local}`, `src login --access-token=${marker}`],
+      [`{"cody.accessToken":"${cody}"}`, `{"cody.accessToken":"${marker}"}`],
+      [`curl -H "Authorization: token ${token}" https://sourcegraph.com/.api/graphql`, `curl -H "Authorization: token ${marker}" https://sourcegraph.com/.api/graphql`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['sg' + 'p_token: string', 'sg' + 'p_example123', token + 'extra', cody + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Access tokens of the registries a coding agent talks to; fixtures are
   // split so push protection doesn't flag them.
   it.each([
@@ -1689,6 +1707,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'openai_key', input: 'sk-' + 'a'.repeat(24) },
     { name: 'anthropic_key', input: 'sk-ant-' + 'a'.repeat(24) },
     { name: 'slack_token', input: 'xoxb-' + '1'.repeat(12) + ' xapp-' + '2'.repeat(12) },
+    { name: 'sourcegraph_token', input: 'sg' + 'p_' + 'a'.repeat(40) + ' sl' + 'k_' + 'b'.repeat(64) },
     { name: 'telegram_bot_token', input: '123456789:A' + 'a'.repeat(34) },
     { name: 'jwt', input: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc123def456' },
     { name: 'private_key_pem', input: '-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----' },
