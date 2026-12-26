@@ -314,6 +314,7 @@ const SECRET_PATTERNS = [
   // "the token ends here" check the worker uses (\b cannot follow a `-`).
   /(?<=\\[nrt]|\b)nvapi-[A-Za-z0-9_-]{32,}(?!\w)/g,                             // NVIDIA NIM keys
   /(?<=\\[nrt]|\b)rc_live_[A-Za-z0-9_-]{24,}(?!\w)/g,                           // Runcrate keys
+  /(?<=\\[nrt]|\b)ico-[A-Za-z0-9]{32}(?![\w-])/g, // Infracost API keys
   /(?<=\\[nrt]|\b)cf(?:k|ut|at)_[A-Za-z0-9_-]{40,}(?!\w)/g,                     // Cloudflare global keys and API tokens
   /(?<=\\[nrt]|\b)nf[cop]_(?=[A-Za-z_]{0,35}\d)[A-Za-z0-9_]{36}(?!\w)/g,        // Netlify access, CLI and OAuth tokens
   /(?<=\\[nrt]|\b)vc[ipark]_[A-Za-z0-9]{24,}(?!\w)/g,                           // Vercel tokens and AI Gateway keys

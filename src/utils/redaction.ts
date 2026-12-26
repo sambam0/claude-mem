@@ -250,6 +250,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   vault_token: (t) => t.includes('hvs.') || t.includes('hvb.'),
   nvidia_nim_key: (t) => t.includes('nvapi-'),
   runcrate_key: (t) => t.includes('rc_live_'),
+  infracost_key: (t) => t.includes('ico-'),
   cloudflare_token: (t) => t.includes('cfk_') || t.includes('cfut_') || t.includes('cfat_'),
   netlify_token: (t) => t.includes('nfp_') || t.includes('nfc_') || t.includes('nfo_'),
   vercel_token: (t) => t.includes('vc') && t.includes('_'),
@@ -431,6 +432,10 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // verbatim. 32+ trailing chars keeps short placeholders out.
   { name: 'nvidia_nim_key',  regex: /\bnvapi-[A-Za-z0-9_-]{32,}(?!\w)/g },
   { name: 'runcrate_key',    regex: /\brc_live_[A-Za-z0-9_-]{24,}(?!\w)/g },
+  // Infracost API keys (`ico-` + 32 alphanumerics, the shape in Gitleaks
+  // `infracost-api-token`), which INFRACOST_API_KEY lines, `infracost configure
+  // get api_key` and ~/.config/infracost/credentials.yml print.
+  { name: 'infracost_key', regex: /\bico-[A-Za-z0-9]{32}(?![\w-])/g },
   // Cloudflare global API keys (`cfk_`), user API tokens (`cfut_`) and account
   // API tokens (`cfat_`): 40 characters plus a checksum
   // (https://developers.cloudflare.com/fundamentals/api/get-started/token-formats/),

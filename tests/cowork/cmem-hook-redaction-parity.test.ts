@@ -78,6 +78,7 @@ const SAMPLES: Record<string, Sample[]> = {
   vault_token: [{ text: 'hvs.' + rep('V', 90) }],
   nvidia_nim_key: [{ text: 'nvapi-' + rep('v', 32) }],
   runcrate_key: [{ text: 'rc_live_' + rep('r', 24) }],
+  infracost_key: [{ text: 'ic' + 'o-' + rep('i', 32) }],
   cloudflare_token: [{ text: 'cfut_' + rep('u', 48) }, { text: 'cfat_' + rep('o', 48) }],
   netlify_token: [{ text: 'nfp_' + rep('t', 35) + '1' }],
   vercel_token: [{ text: 'vcp_' + rep('V', 24) }],

@@ -181,6 +181,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(Object.keys(result.counts)).toEqual([name]);
   });
 
+  it('redacts Infracost API keys, and leaves key names and placeholders alone', () => {
+    const key = 'ic' + 'o-' + 'aBcDeFgHiJkLmNoP' + 'qRsTuVwXyZ012345';
+    const marker = "<redacted type='infracost_key'/>";
+    for (const [input, expected] of [
+      [`INFRACOST_API_KEY=${key} tail`, `INFRACOST_API_KEY=${marker} tail`],
+      [`infracost configure set api_key ${key}`, `infracost configure set api_key ${marker}`],
+      [`api_key: ${key}`, `api_key: ${marker}`],
+      [`curl -H "X-Api-Key: ${key}" https://pricing.api.infracost.io/graphql`, `curl -H "X-Api-Key: ${marker}" https://pricing.api.infracost.io/graphql`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['ic' + 'o-key: string', 'ic' + 'o-example123', key + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   it('redacts a New Relic user API key', () => {
     const key = 'NRAK-' + 'A1B2C3D4E5F6G7H8J9K0L1M2N3P';
     expect(redactSensitive(`newrelic profile add --apiKey ${key} --region us`, cfg).redacted)
@@ -1715,6 +1731,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'vault_token', input: 'hvs.' + 'a'.repeat(95) + ' hvb.' + 'b'.repeat(145) },
     { name: 'nvidia_nim_key', input: 'nvapi-' + 'a'.repeat(32) },
     { name: 'runcrate_key', input: 'rc_live_' + 'a'.repeat(24) },
+    { name: 'infracost_key', input: 'ic' + 'o-' + 'a'.repeat(32) },
     { name: 'cloudflare_token', input: 'cfut_' + 'a'.repeat(48) },
     { name: 'netlify_token', input: 'nfp_' + 'a1'.repeat(18) },
     { name: 'vercel_token', input: 'vcp_' + 'a'.repeat(24) },
