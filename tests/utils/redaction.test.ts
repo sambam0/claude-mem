@@ -161,6 +161,22 @@ describe('redactSensitive built-in patterns', () => {
     expect(redactSensitive(input, cfg).redacted).toBe(input);
   });
 
+  it('redacts Clojars deploy tokens, and leaves key names and placeholders alone', () => {
+    const token = 'CLOJ' + 'ARS_' + '0123456789abcdef'.repeat(3) + 'aBcDeFgHiJkL';
+    const marker = "<redacted type='clojars_token'/>";
+    for (const [input, expected] of [
+      [`CLOJARS_PASSWORD=${token} tail`, `CLOJARS_PASSWORD=${marker} tail`],
+      [`clojure -T:build deploy :password '"${token}"'`, `clojure -T:build deploy :password '"${marker}"'`],
+      [`{:username "acme" :password "${token}"}`, `{:username "acme" :password "${marker}"}`],
+      [`<password>${token}</password>`, `<password>${marker}</password>`],
+    ]) {
+      expect(redactSensitive(input, cfg).redacted).toBe(expected);
+    }
+    for (const text of ['CLOJ' + 'ARS_PASSWORD: string', 'CLOJ' + 'ARS_example123', token + 'extra']) {
+      expect(redactSensitive(text, cfg).redacted).toBe(text);
+    }
+  });
+
   // Two providers claude-mem's own OpenAI-compatible presets onboard users for
   // (src/shared/openai-compat-presets.ts): the NVIDIA NIM hint says the key
   // starts with `nvapi-`, Runcrate's says `rc_live_`. Neither prefix was
@@ -1712,6 +1728,7 @@ describe('prefilter parity with unconditional pattern execution', () => {
     { name: 'pypi_token', input: 'pypi-AgE' + 'a'.repeat(55) },
     { name: 'rubygems_key', input: 'rubygems_' + 'a'.repeat(48) },
     { name: 'databricks_token', input: 'dapi' + 'a'.repeat(32) },
+    { name: 'clojars_token', input: 'CLOJ' + 'ARS_' + 'a'.repeat(60) },
     { name: 'vault_token', input: 'hvs.' + 'a'.repeat(95) + ' hvb.' + 'b'.repeat(145) },
     { name: 'nvidia_nim_key', input: 'nvapi-' + 'a'.repeat(32) },
     { name: 'runcrate_key', input: 'rc_live_' + 'a'.repeat(24) },

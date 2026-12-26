@@ -247,6 +247,7 @@ const REDACTION_PREFILTERS: Record<string, (text: string) => boolean> = {
   pypi_token: (t) => t.includes('pypi-AgE'),
   rubygems_key: (t) => t.includes('rubygems_'),
   databricks_token: (t) => t.includes('dapi'),
+  clojars_token: (t) => t.includes('CLOJARS_'),
   vault_token: (t) => t.includes('hvs.') || t.includes('hvb.'),
   nvidia_nim_key: (t) => t.includes('nvapi-'),
   runcrate_key: (t) => t.includes('rc_live_'),
@@ -422,6 +423,10 @@ export const BUILTIN_REDACTION_PATTERNS: RedactionPattern[] = [
   // VAULT_TOKEN, `~/.vault-token` and `vault login` / `vault token create`
   // print.
   { name: 'databricks_token', regex: /\bdapi[a-f0-9]{32}(?:-\d)?(?!\w)/g },
+  // Clojars deploy tokens (`CLOJARS_` + 60 alphanumerics, the shape in Gitleaks
+  // `clojars-api-token`), which CLOJARS_PASSWORD lines, Leiningen credentials
+  // and Maven settings.xml print.
+  { name: 'clojars_token', regex: /\bCLOJARS_[A-Za-z0-9]{60}(?!\w)/g },
   { name: 'vault_token',     regex: /\b(?:hvs\.[\w-]{90,120}|hvb\.[\w-]{138,300})(?![\w-])/g },
   // Two OpenAI-compatible providers this project onboards users for
   // (src/shared/openai-compat-presets.ts): NVIDIA NIM issues `nvapi-` keys and

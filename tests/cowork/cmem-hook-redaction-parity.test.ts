@@ -75,6 +75,7 @@ const SAMPLES: Record<string, Sample[]> = {
   pypi_token: [{ text: 'pypi-AgE' + rep('p', 50) }],
   rubygems_key: [{ text: 'rubygems_' + rep('c', 48) }],
   databricks_token: [{ text: 'dapi' + rep('b', 32) }],
+  clojars_token: [{ text: 'CLOJ' + 'ARS_' + rep('c', 60) }],
   vault_token: [{ text: 'hvs.' + rep('V', 90) }],
   nvidia_nim_key: [{ text: 'nvapi-' + rep('v', 32) }],
   runcrate_key: [{ text: 'rc_live_' + rep('r', 24) }],
